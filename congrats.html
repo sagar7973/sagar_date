@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Congratulations! 🎉</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #C2185B;
+    --cream: #FFF8F0;
+    --blush: #FFD6E0;
+    --gold: #FFD700;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0d0a1a 0%, #1a0a2e 50%, #0d1a0a 100%);
+    font-family: 'Nunito', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  #cursor { position:fixed; font-size:20px; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); }
+
+  .petal { position:fixed; top:-30px; font-size:16px; animation:fall linear infinite; pointer-events:none; z-index:0; }
+  @keyframes fall {
+    0% { transform:translateY(-30px) rotate(0deg); opacity:0.8; }
+    100% { transform:translateY(110vh) rotate(720deg); opacity:0; }
+  }
+
+  /* === LOADING SCREEN === */
+  #loadingScreen {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #0d0a1a, #1a0a2e, #0d1a0a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 500;
+    transition: opacity 0.8s, transform 0.8s;
+  }
+  #loadingScreen.hide { opacity: 0; transform: scale(1.05); pointer-events: none; }
+
+  .loading-card {
+    background: rgba(255,248,240,0.06);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,214,224,0.2);
+    border-radius: 28px;
+    padding: 48px 44px;
+    max-width: 480px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(194,24,91,0.25);
+  }
+
+  .loading-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: #FFD6E0;
+    margin-bottom: 8px;
+  }
+  .loading-subtitle {
+    color: rgba(255,214,224,0.6);
+    font-size: 0.9rem;
+    margin-bottom: 30px;
+    font-style: italic;
+  }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.08);
+    border-radius: 50px;
+    height: 10px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #C2185B, #FFD700, #e91e8c);
+    border-radius: 50px;
+    width: 0%;
+    transition: width 0.6s ease;
+    background-size: 200% 100%;
+    animation: shimmer 1.5s linear infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 200% 0%; }
+  }
+
+  .loading-steps { text-align: left; }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    color: rgba(255,214,224,0.4);
+    font-size: 0.9rem;
+    transition: color 0.4s;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .step.done { color: #FFD6E0; }
+  .step-icon { font-size: 1rem; width: 24px; text-align: center; }
+  .step-check { margin-left: auto; font-size: 1rem; opacity: 0; transition: opacity 0.4s; }
+  .step.done .step-check { opacity: 1; }
+
+  /* === MAIN CONGRATS CONTENT === */
+  #mainContent {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 10;
+  }
+  #mainContent.show { display: flex; }
+
+  .firework { position:fixed; pointer-events:none; font-size:2rem; animation:fireworkAnim 1s forwards; z-index:50; }
+  @keyframes fireworkAnim {
+    0% { opacity:1; transform:scale(0.5) translateY(0); }
+    100% { opacity:0; transform:scale(2) translateY(-80px); }
+  }
+
+  .congrats-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    color: var(--gold);
+    text-align: center;
+    text-shadow: 0 0 40px rgba(255,215,0,0.5);
+    animation: titleIn 0.8s cubic-bezier(0.23,1,0.32,1) both;
+    letter-spacing: -0.5px;
+  }
+  @keyframes titleIn {
+    from { opacity:0; transform:scale(0.7) translateY(30px); }
+    to { opacity:1; transform:scale(1) translateY(0); }
+  }
+
+  .floating-hearts {
+    font-size: 2rem;
+    animation: floatHearts 3s ease-in-out infinite;
+    margin: 10px 0;
+  }
+  @keyframes floatHearts {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .congrats-sub {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    color: #FFD6E0;
+    text-align: center;
+    max-width: 480px;
+    margin: 16px 0 48px;
+    line-height: 1.5;
+    font-style: italic;
+    animation: fadeUp 0.8s 0.4s both;
+  }
+  .sagar-name {
+    color: var(--gold);
+    font-weight: 700;
+    font-style: normal;
+    cursor: none;
+    position: relative;
+    display: inline-block;
+  }
+  .sagar-tooltip {
+    position: absolute;
+    bottom: 130%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(30,10,25,0.95);
+    color: #FFD6E0;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    border: 1px solid rgba(255,215,0,0.3);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-family: 'Nunito', sans-serif;
+    font-style: normal;
+  }
+  .sagar-name:hover .sagar-tooltip { opacity: 1; }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(20px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  /* Date choice cards */
+  .choice-label {
+    font-family: 'Playfair Display', serif;
+    color: rgba(255,214,224,0.7);
+    font-size: 1.1rem;
+    margin-bottom: 28px;
+    animation: fadeUp 0.8s 0.7s both;
+  }
+
+  .date-cards {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp 0.8s 0.9s both;
+  }
+
+  .date-card {
+    background: rgba(255,248,240,0.05);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,214,224,0.15);
+    border-radius: 28px;
+    padding: 44px 36px;
+    width: 220px;
+    text-align: center;
+    cursor: none;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s, background 0.3s;
+    text-decoration: none;
+    display: block;
+    position: relative;
+    overflow: hidden;
+  }
+  .date-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(194,24,91,0.15) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .date-card:hover::before { opacity: 1; }
+  .date-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 20px 60px rgba(194,24,91,0.35), 0 0 0 1px rgba(194,24,91,0.4);
+    border-color: rgba(194,24,91,0.5);
+    background: rgba(255,248,240,0.09);
+  }
+  .date-card:active { transform: translateY(-6px) scale(0.99); }
+
+  .card-icon { font-size: 3.5rem; display: block; margin-bottom: 16px; }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: #FFD6E0;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .card-desc {
+    font-size: 0.82rem;
+    color: rgba(255,214,224,0.55);
+    line-height: 1.4;
+  }
+
+  .share-btn {
+    margin-top: 40px;
+    background: transparent;
+    border: 1px solid rgba(255,215,0,0.3);
+    color: rgba(255,215,0,0.7);
+    padding: 10px 24px;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    cursor: none;
+    transition: all 0.3s;
+    animation: fadeUp 0.8s 1.2s both;
+  }
+  .share-btn:hover { background: rgba(255,215,0,0.1); color: var(--gold); border-color: var(--gold); }
+  .share-toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(30,10,25,0.95);
+    color: #FFD6E0;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    border: 1px solid rgba(194,24,91,0.4);
+    opacity: 0;
+    transition: opacity 0.4s;
+    z-index: 200;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .share-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="cursor">❤️</div>
+
+<!-- LOADING SCREEN -->
+<div id="loadingScreen">
+  <div class="loading-card">
+    <div class="loading-title">✨ Hold on a moment...</div>
+    <div class="loading-subtitle">Preparing your perfect date experience</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+    <div class="loading-steps" id="steps">
+      <div class="step" data-i="0"><span class="step-icon">📅</span> Checking Sagar's schedule... <span class="step-check">✅</span></div>
+      <div class="step" data-i="1"><span class="step-icon">💫</span> Confirming his charm levels (very high) <span class="step-check">✅</span></div>
+      <div class="step" data-i="2"><span class="step-icon">🦋</span> Packing butterflies in stomach... <span class="step-check">✅</span></div>
+      <div class="step" data-i="3"><span class="step-icon">🕯️</span> Setting the vibe perfectly... <span class="step-check">✅</span></div>
+      <div class="step" data-i="4"><span class="step-icon">🎉</span> You're all set! <span class="step-check">✅</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="mainContent">
+  <h1 class="congrats-title">🎉 CONGRATULATIONS! 🎉</h1>
+  <div class="floating-hearts">💕 💖 💕</div>
+  <p class="congrats-sub">
+    You just earned yourself a prestigious date with
+    <span class="sagar-name">Sagar 😎🌹
+      <span class="sagar-tooltip">😎 Yeah, that's me!</span>
+    </span>!
+    <br>Now... what kind of date shall it be?
+  </p>
+
+  <p class="choice-label">Choose your adventure ✨</p>
+
+  <div class="date-cards">
+    <a href="date-in.html" class="date-card">
+      <span class="card-icon">🏠</span>
+      <span class="card-title">Date In</span>
+      <span class="card-desc">Cozy, intimate, just us two — tucked in at home with all the feels</span>
+    </a>
+    <a href="date-out.html" class="date-card">
+      <span class="card-icon">🌍</span>
+      <span class="card-title">Date Out</span>
+      <span class="card-desc">Adventures await — let's explore the world together, one moment at a time</span>
+    </a>
+  </div>
+
+  <button class="share-btn" onclick="shareThis()">Share this moment 💕</button>
+</div>
+
+<div class="share-toast" id="shareToast">Copied! Go send it! 🌹</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<script>
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+
+  // Petals
+  const petalEmojis = ['🌸','🌺','🌹','✿','❀','⭐','✨'];
+  for (let p = 0; p < 20; p++) {
+    const petal = document.createElement('div');
+    petal.className = 'petal';
+    petal.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+    petal.style.left = Math.random() * 100 + 'vw';
+    petal.style.animationDuration = (4 + Math.random() * 8) + 's';
+    petal.style.animationDelay = (Math.random() * 8) + 's';
+    petal.style.fontSize = (10 + Math.random() * 14) + 'px';
+    document.body.appendChild(petal);
+  }
+
+  // Loading sequence
+  const steps = document.querySelectorAll('.step');
+  const progressBar = document.getElementById('progressBar');
+  const stepDelays = [600, 1300, 2000, 2700, 3400];
+  const progressVals = [20, 40, 60, 80, 100];
+
+  stepDelays.forEach((delay, i) => {
+    setTimeout(() => {
+      steps[i].classList.add('done');
+      progressBar.style.width = progressVals[i] + '%';
+    }, delay);
+  });
+
+  // Show main content after loading
+  setTimeout(() => {
+    document.getElementById('loadingScreen').classList.add('hide');
+    setTimeout(() => {
+      document.getElementById('loadingScreen').style.display = 'none';
+      const mc = document.getElementById('mainContent');
+      mc.classList.add('show');
+
+      // Confetti burst!
+      setTimeout(() => {
+        confetti({ particleCount: 150, spread: 120, origin: { y: 0.4 }, colors: ['#C2185B','#FFD6E0','#FFD700','#fff'] });
+        setTimeout(() => confetti({ particleCount: 80, spread: 80, angle: 60, origin: { x: 0, y: 0.5 } }), 400);
+        setTimeout(() => confetti({ particleCount: 80, spread: 80, angle: 120, origin: { x: 1, y: 0.5 } }), 600);
+      }, 200);
+
+      // Fireworks
+      const fireworkEmojis = ['🎆','🎇','✨','💥','⭐'];
+      for (let f = 0; f < 6; f++) {
+        setTimeout(() => {
+          const fw = document.createElement('div');
+          fw.className = 'firework';
+          fw.textContent = fireworkEmojis[Math.floor(Math.random() * fireworkEmojis.length)];
+          fw.style.left = (10 + Math.random() * 80) + 'vw';
+          fw.style.top = (10 + Math.random() * 50) + 'vh';
+          document.body.appendChild(fw);
+          setTimeout(() => fw.remove(), 1000);
+        }, f * 200);
+      }
+    }, 800);
+  }, 4200);
+
+  function shareThis() {
+    navigator.clipboard.writeText(window.location.href).catch(() => {});
+    const toast = document.getElementById('shareToast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>

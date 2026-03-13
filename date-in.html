@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Date In 🏠</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --rose:#C2185B; --cream:#FFF8F0; --blush:#FFD6E0; --gold:#FFD700; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(160deg, #1a0814 0%, #0d1520 50%, #1a0a2e 100%);
+    font-family: 'Nunito', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+    padding: 40px 20px 80px;
+  }
+
+  #cursor { position:fixed; font-size:20px; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); }
+
+  .petal { position:fixed; top:-30px; font-size:14px; animation:fall linear infinite; pointer-events:none; z-index:0; }
+  @keyframes fall {
+    from { transform:translateY(-30px) rotate(0deg); opacity:0.8; }
+    to { transform:translateY(110vh) rotate(720deg); opacity:0; }
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeUp 0.8s both;
+    position: relative;
+    z-index: 10;
+  }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255,214,224,0.5);
+    font-size: 0.85rem;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 8px 18px;
+    border-radius: 50px;
+    transition: all 0.3s;
+    cursor: none;
+    margin-bottom: 24px;
+  }
+  .back-btn:hover { color: #FFD6E0; border-color: rgba(255,214,224,0.3); background: rgba(255,255,255,0.04); }
+
+  .page-icon { font-size: 3rem; display: block; margin-bottom: 12px; animation: bounce 2s ease-in-out infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    color: #FFD6E0;
+    margin-bottom: 8px;
+  }
+  .page-sub { color: rgba(255,214,224,0.55); font-style: italic; font-size: 1rem; }
+
+  /* Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 10;
+  }
+
+  .option-card {
+    background: rgba(255,248,240,0.05);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,214,224,0.12);
+    border-radius: 24px;
+    padding: 32px 28px;
+    cursor: none;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    animation: cardIn 0.6s both;
+    position: relative;
+    overflow: hidden;
+  }
+  .option-card::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(194,24,91,0.1) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .option-card:hover::after { opacity: 1; }
+  .option-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 16px 50px rgba(194,24,91,0.3), 0 0 0 1px rgba(194,24,91,0.3);
+    border-color: rgba(194,24,91,0.4);
+  }
+  @keyframes cardIn {
+    from { opacity:0; transform:translateY(30px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  .opt-icon { font-size: 2.6rem; display: block; margin-bottom: 14px; }
+  .opt-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: #FFD6E0;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .opt-desc { font-size: 0.83rem; color: rgba(255,214,224,0.5); line-height: 1.5; }
+  .opt-arrow {
+    display: inline-block;
+    margin-top: 16px;
+    color: rgba(194,24,91,0.7);
+    font-size: 1.2rem;
+    transition: transform 0.3s;
+  }
+  .option-card:hover .opt-arrow { transform: translateX(6px); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,0,15,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: linear-gradient(160deg, rgba(60,10,40,0.95), rgba(20,10,40,0.95));
+    border: 1px solid rgba(255,214,224,0.2);
+    border-radius: 32px;
+    padding: 52px 44px;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    transform: scale(0.9) translateY(20px);
+    transition: transform 0.4s cubic-bezier(0.23,1,0.32,1);
+    position: relative;
+    box-shadow: 0 30px 80px rgba(194,24,91,0.4);
+  }
+  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+  .modal-icon { font-size: 4rem; display: block; margin-bottom: 20px; animation: bounce 2s ease-in-out infinite; }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+  .modal-msg { color: #FFD6E0; font-size: 1rem; line-height: 1.7; margin-bottom: 28px; }
+  .modal-sagar { color: var(--gold); font-weight: 700; }
+
+  .modal-close {
+    background: linear-gradient(135deg, #C2185B, #e91e8c);
+    color: white;
+    border: none;
+    padding: 14px 36px;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: none;
+    box-shadow: 0 8px 24px rgba(194,24,91,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .modal-close:hover { transform: scale(1.05); box-shadow: 0 12px 32px rgba(194,24,91,0.6); }
+
+  .modal-hearts {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: 32px;
+  }
+  .mh {
+    position: absolute;
+    font-size: 1.2rem;
+    animation: floatUp 3s ease-in-out infinite;
+    opacity: 0.3;
+  }
+  @keyframes floatUp {
+    0%,100% { transform: translateY(0) rotate(-10deg); opacity: 0.2; }
+    50% { transform: translateY(-20px) rotate(10deg); opacity: 0.5; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(20px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor">❤️</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-hearts" id="modalHearts"></div>
+    <span class="modal-icon" id="modalIcon">💕</span>
+    <h2 class="modal-title" id="modalTitle"></h2>
+    <p class="modal-msg" id="modalMsg"></p>
+    <button class="modal-close" onclick="closeModal()">Can't wait! 🥰</button>
+  </div>
+</div>
+
+<header>
+  <a href="congrats.html" class="back-btn">← Choose again</a>
+  <span class="page-icon">🏠</span>
+  <h1 class="page-title">A cozy date, just us 🕯️</h1>
+  <p class="page-sub">Warm nights, soft music, and the comfort of home — together</p>
+</header>
+
+<div class="options-grid" id="grid"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<script>
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+
+  // Petals
+  const petalEmojis = ['🌸','🌺','🌹','✿'];
+  for (let p = 0; p < 14; p++) {
+    const petal = document.createElement('div');
+    petal.className = 'petal';
+    petal.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+    petal.style.left = Math.random() * 100 + 'vw';
+    petal.style.animationDuration = (5 + Math.random() * 7) + 's';
+    petal.style.animationDelay = (Math.random() * 6) + 's';
+    document.body.appendChild(petal);
+  }
+
+  const options = [
+    {
+      icon: '🍳',
+      title: 'Cooking Dinner Together',
+      desc: 'Chopping veggies, stealing tastes, and making a mess — together.',
+      msg: `Picture this: we're both in the kitchen, bumping into each other, stealing bites before dinner's ready, and somehow making a masterpiece together. <span class="modal-sagar">Sagar</span> promises to be the sous chef — but secretly runs the whole operation. 😏🍳`,
+      color: '#e67e22'
+    },
+    {
+      icon: '🎬',
+      title: 'Watching a Movie Together',
+      desc: 'Blankets, snacks, and picking the film for 40 minutes before watching.',
+      msg: `Blankets? Checked. Snacks? Stacked. Movie? Still being debated 30 minutes in. But honestly, <span class="modal-sagar">Sagar</span> thinks the best part is the arguing about what to watch — and then cuddling through whatever we pick anyway. 🎬🍿`,
+      color: '#8e44ad'
+    },
+    {
+      icon: '🎵',
+      title: 'Sharing Music',
+      desc: 'You share a song. I share one. We discover each other\'s souls.',
+      msg: `You send a song. I send one back. We go deeper and deeper into each other's playlists until 3 AM and suddenly <span class="modal-sagar">Sagar</span> knows you better than you know yourself. Music says what words can't. 🎵✨`,
+      color: '#16a085'
+    },
+    {
+      icon: '🕯️',
+      title: 'Candlelight Dinner at Home',
+      desc: 'Homemade or ordered in — but the candles make it magic.',
+      msg: `Dim the lights. Light the candles. Put on something soft. Whether <span class="modal-sagar">Sagar</span> cooks or we order in — the table is set, the glasses are full, and the evening is entirely ours. Fancy without the fuss. 🕯️🥂`,
+      color: '#d4a017'
+    },
+    {
+      icon: '💃',
+      title: 'Slow Dance Together',
+      desc: 'No floor needed. Just hands, music, and the moment.',
+      msg: `No dance floor required. No audience either. Just a good song, two people, and <span class="modal-sagar">Sagar</span> gently spinning you around the living room like it's the most natural thing in the world. Hold on tight. 💃🕺`,
+      color: '#c0392b'
+    }
+  ];
+
+  const grid = document.getElementById('grid');
+  options.forEach((opt, i) => {
+    const card = document.createElement('div');
+    card.className = 'option-card';
+    card.style.animationDelay = (i * 0.12) + 's';
+    card.innerHTML = `
+      <span class="opt-icon">${opt.icon}</span>
+      <span class="opt-title">${opt.title}</span>
+      <p class="opt-desc">${opt.desc}</p>
+      <span class="opt-arrow">→</span>
+    `;
+    card.onclick = () => openModal(opt);
+    grid.appendChild(card);
+  });
+
+  function openModal(opt) {
+    document.getElementById('modalIcon').textContent = opt.icon;
+    document.getElementById('modalTitle').textContent = opt.title;
+    document.getElementById('modalMsg').innerHTML = opt.msg;
+    const overlay = document.getElementById('modalOverlay');
+    overlay.classList.add('open');
+
+    // Floating hearts inside modal
+    const mh = document.getElementById('modalHearts');
+    mh.innerHTML = '';
+    ['💕','❤️','💖','🌹','✨'].forEach((h, i) => {
+      const el = document.createElement('div');
+      el.className = 'mh';
+      el.textContent = h;
+      el.style.left = (10 + Math.random() * 80) + '%';
+      el.style.top = (10 + Math.random() * 80) + '%';
+      el.style.animationDelay = (i * 0.4) + 's';
+      mh.appendChild(el);
+    });
+
+    confetti({ particleCount: 60, spread: 80, origin: { y: 0.5 }, colors: ['#C2185B','#FFD6E0','#FFD700'] });
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+  document.getElementById('modalOverlay').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+</script>
+</body>
+</html>

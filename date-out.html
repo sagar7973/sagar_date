@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Date Out 🌍</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --rose:#C2185B; --cream:#FFF8F0; --blush:#FFD6E0; --gold:#FFD700; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(160deg, #0a1a0d 0%, #0d1520 40%, #1a0a1a 100%);
+    font-family: 'Nunito', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+    padding: 40px 20px 80px;
+  }
+
+  #cursor { position:fixed; font-size:20px; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); }
+
+  .petal { position:fixed; top:-30px; animation:fall linear infinite; pointer-events:none; z-index:0; }
+  @keyframes fall {
+    from { transform:translateY(-30px) rotate(0deg); opacity:0.8; }
+    to { transform:translateY(110vh) rotate(720deg); opacity:0; }
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeUp 0.8s both;
+    position: relative;
+    z-index: 10;
+  }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255,214,224,0.5);
+    font-size: 0.85rem;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 8px 18px;
+    border-radius: 50px;
+    transition: all 0.3s;
+    cursor: none;
+    margin-bottom: 24px;
+  }
+  .back-btn:hover { color:#FFD6E0; border-color:rgba(255,214,224,0.3); background:rgba(255,255,255,0.04); }
+
+  .page-icon { font-size:3rem; display:block; margin-bottom:12px; animation:float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-10px) rotate(3deg)} }
+
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    color: #FFD6E0;
+    margin-bottom: 8px;
+  }
+  .page-sub { color:rgba(255,214,224,0.55); font-style:italic; font-size:1rem; }
+
+  /* Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 18px;
+    max-width: 980px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 10;
+  }
+
+  .option-card {
+    background: rgba(255,248,240,0.04);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,214,224,0.1);
+    border-radius: 22px;
+    padding: 28px 24px;
+    cursor: none;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    animation: cardIn 0.6s both;
+    position: relative;
+    overflow: hidden;
+  }
+  .option-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--card-color, #C2185B), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .option-card:hover::before { opacity: 1; }
+  .option-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 16px 50px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.08);
+    border-color: rgba(255,214,224,0.2);
+  }
+  @keyframes cardIn {
+    from { opacity:0; transform:translateY(30px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  .opt-icon { font-size:2.4rem; display:block; margin-bottom:12px; }
+  .opt-title { font-family:'Playfair Display',serif; font-size:1.1rem; color:#FFD6E0; margin-bottom:6px; display:block; }
+  .opt-desc { font-size:0.8rem; color:rgba(255,214,224,0.45); line-height:1.5; }
+  .opt-arrow { display:inline-block; margin-top:14px; color:rgba(194,24,91,0.6); font-size:1.1rem; transition:transform 0.3s; }
+  .option-card:hover .opt-arrow { transform:translateX(6px); }
+
+  /* Kerala badge */
+  .kerala-badge {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: linear-gradient(135deg, #016936, #FFD700);
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 50px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5,10,5,0.93);
+    backdrop-filter: blur(14px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .modal-overlay.open { opacity:1; pointer-events:all; }
+
+  .modal {
+    background: linear-gradient(160deg, rgba(10,30,15,0.97), rgba(20,10,40,0.97));
+    border: 1px solid rgba(255,214,224,0.2);
+    border-radius: 32px;
+    padding: 52px 44px;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    transform: scale(0.9) translateY(20px);
+    transition: transform 0.4s cubic-bezier(0.23,1,0.32,1);
+    position: relative;
+    box-shadow: 0 30px 80px rgba(0,80,40,0.4), 0 0 0 1px rgba(255,214,224,0.1);
+  }
+  .modal-overlay.open .modal { transform:scale(1) translateY(0); }
+
+  .modal-icon { font-size:4rem; display:block; margin-bottom:20px; animation:float 2s ease-in-out infinite; }
+  .modal-title { font-family:'Playfair Display',serif; font-size:1.8rem; color:var(--gold); margin-bottom:16px; }
+  .modal-msg { color:#FFD6E0; font-size:1rem; line-height:1.7; margin-bottom:28px; }
+  .modal-sagar { color:var(--gold); font-weight:700; }
+
+  .modal-close {
+    background: linear-gradient(135deg, #016936, #01a352);
+    color: white;
+    border: none;
+    padding: 14px 36px;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: none;
+    box-shadow: 0 8px 24px rgba(1,105,54,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .modal-close:hover { transform:scale(1.05); box-shadow:0 12px 32px rgba(1,105,54,0.6); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+<div id="cursor">❤️</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <span class="modal-icon" id="modalIcon">🌊</span>
+    <h2 class="modal-title" id="modalTitle"></h2>
+    <p class="modal-msg" id="modalMsg"></p>
+    <button class="modal-close" onclick="closeModal()">Can't wait! 🥰</button>
+  </div>
+</div>
+
+<header>
+  <a href="congrats.html" class="back-btn">← Choose again</a>
+  <span class="page-icon">🌍</span>
+  <h1 class="page-title">Let's go on an adventure ✨</h1>
+  <p class="page-sub">The world is wide — and way better with you in it</p>
+</header>
+
+<div class="options-grid" id="grid"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<script>
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+
+  // Petals — tropical vibe
+  const petalEmojis = ['🌿','🌺','🌴','✨','🌸','⭐'];
+  for (let p = 0; p < 16; p++) {
+    const petal = document.createElement('div');
+    petal.className = 'petal';
+    petal.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+    petal.style.left = Math.random() * 100 + 'vw';
+    petal.style.animationDuration = (4 + Math.random() * 8) + 's';
+    petal.style.animationDelay = (Math.random() * 8) + 's';
+    petal.style.fontSize = (10 + Math.random() * 12) + 'px';
+    document.body.appendChild(petal);
+  }
+
+  const options = [
+    {
+      icon: '🦁',
+      title: 'Zoo Date',
+      desc: "Let's judge animals and secretly be the cutest ones there.",
+      msg: `We'll walk through every exhibit pretending to be wildlife documentarians. <span class="modal-sagar">Sagar</span> will definitely make voices for every animal. The giraffes will judge us. We won't care. You'll laugh the whole time. 🦒🦁`,
+      kerala: false
+    },
+    {
+      icon: '🌊',
+      title: 'Varkala Cliff & Beach Walk',
+      desc: 'Cliffside views, salty breeze, and you. What else do we need?',
+      msg: `Standing on the edge of Varkala cliff with the Arabian Sea stretching forever — the breeze messing up both our hair. <span class="modal-sagar">Sagar</span> thinks this is the most beautiful place to have the most beautiful company. 🌊🌅`,
+      kerala: true
+    },
+    {
+      icon: '🚗',
+      title: 'Random Long Drive',
+      desc: 'No destination. Just the road, the playlist, and us.',
+      msg: `No Google Maps. No plan. Just a full tank, an aux cord, and open roads. <span class="modal-sagar">Sagar</span> has a playlist ready for every mood — the windows go down and time stops mattering. 🎶🛣️`,
+      kerala: false
+    },
+    {
+      icon: '🍦',
+      title: 'Ice Cream Date',
+      desc: 'Pick the weirdest flavors. Judge each other. Fall a little more.',
+      msg: `We get the most ridiculous flavors on the menu. <span class="modal-sagar">Sagar</span> dares you to try his. You make him try yours. We rate them seriously. Somehow the ice cream is not the sweetest thing here. 🍦😄`,
+      kerala: false
+    },
+    {
+      icon: '🌴',
+      title: 'Toddy Shop Date',
+      desc: 'Local vibes, kallu, and good conversation. Authentic Kerala magic.',
+      msg: `An old school toddy shop tucked in the palms. Kallu in clay pots, spicy fish fry, and the most honest conversations you've ever had. <span class="modal-sagar">Sagar</span> says this is the most real Kerala date you'll ever go on. 🥥✨`,
+      kerala: true
+    },
+    {
+      icon: '🍛',
+      title: 'Sadhya Date',
+      desc: 'Eating on banana leaves, 26 dishes, and making it a whole event.',
+      msg: `A full Sadhya spread. Banana leaf. 26 dishes. Payasam. Pappadam. The whole ceremony. <span class="modal-sagar">Sagar</span> will show you the correct order to mix things. You'll fight about it lovingly. Then eat way too much. 🍛🌿`,
+      kerala: true
+    },
+    {
+      icon: '🎥',
+      title: 'Movie Date',
+      desc: 'Overpriced popcorn + a good film + you = perfect evening.',
+      msg: `Big screen. Overpriced caramel corn. Sharing the armrest. <span class="modal-sagar">Sagar</span> will definitely whisper commentary throughout and you'll pretend to be annoyed but you'll actually love it. 🎬🍿`,
+      kerala: false
+    },
+    {
+      icon: '🎳',
+      title: 'Bowling / Indoor Games',
+      desc: "We're definitely competing. I'll let you win. Maybe.",
+      msg: `Oh, it's ON. <span class="modal-sagar">Sagar</span> will absolutely challenge you to bowling, then air hockey, then foosball. He'll say he's letting you win. He's not. You'll both be terrible and it'll be the best time. 🎳🕹️`,
+      kerala: false
+    },
+    {
+      icon: '🛍️',
+      title: 'Shopping & Mall Wandering',
+      desc: 'No real plan. Just walking, talking, judging random things.',
+      msg: `We wander every floor. Try on random hats. <span class="modal-sagar">Sagar</span> finds the most absurd items to show you. No pressure to buy anything. The point is just being somewhere silly and bright together. 🛍️😂`,
+      kerala: false
+    }
+  ];
+
+  const grid = document.getElementById('grid');
+  options.forEach((opt, i) => {
+    const card = document.createElement('div');
+    card.className = 'option-card';
+    card.style.animationDelay = (i * 0.1) + 's';
+    card.innerHTML = `
+      ${opt.kerala ? '<span class="kerala-badge">🌴 Kerala</span>' : ''}
+      <span class="opt-icon">${opt.icon}</span>
+      <span class="opt-title">${opt.title}</span>
+      <p class="opt-desc">${opt.desc}</p>
+      <span class="opt-arrow">→</span>
+    `;
+    card.onclick = () => openModal(opt);
+    grid.appendChild(card);
+  });
+
+  function openModal(opt) {
+    document.getElementById('modalIcon').textContent = opt.icon;
+    document.getElementById('modalTitle').textContent = opt.title;
+    document.getElementById('modalMsg').innerHTML = opt.msg;
+    document.getElementById('modalOverlay').classList.add('open');
+    confetti({ particleCount: 70, spread: 80, origin: { y: 0.5 }, colors: ['#016936','#FFD700','#FFD6E0','#C2185B'] });
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+  document.getElementById('modalOverlay').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+</script>
+</body>
+</html>
